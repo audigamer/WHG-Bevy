@@ -1,0 +1,40 @@
+use bevy::prelude::*;
+use crate::systems::collision::Collider;
+
+#[derive(Component)]
+pub struct Player;
+
+#[derive(Component)]
+pub struct PlayerWallCollider(pub Collider);
+
+#[derive(Component)]
+pub struct PlayerEnemyCollider(pub Collider);
+
+#[derive(Component)]
+pub struct Enemy;
+
+#[derive(Component)]
+pub struct Wall {
+    pub size: Vec2
+}
+
+#[derive(Component)]
+pub struct Anchor;
+
+
+#[derive(Clone, Debug)]
+pub struct Timeline {
+    pub keyframe_times_seconds: Box<[f32]>,
+    pub keyframe_transforms: Box<[Transform]>,
+}
+
+#[derive(Component, Clone, Debug)]
+pub enum MovementMode {
+    Static(Transform),
+    Velocity {
+        start: Transform,
+        linear_velocity: Vec2,
+        angular_velocity: f32
+    },
+    Timeline(Timeline)
+}
