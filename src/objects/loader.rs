@@ -22,9 +22,9 @@ fn parse_level_file(commands: Commands) {
 }
 
 fn parse_edit1_level(data_string: String, mut commands: Commands) {
-    parse_edit1_walls(&data_string, commands.reborrow());
+    //parse_edit1_walls(&data_string, commands.reborrow());
     parse_edit1_enemies(&data_string, commands.reborrow());
-    // parse_edit1_anchors(&data_string, commands);
+    parse_edit1_anchors(&data_string, commands);
 }
 
 fn parse_edit1_walls(data_string: &str, commands: Commands) {
@@ -54,19 +54,20 @@ fn parse_edit1_enemies(data_string: &str, commands: Commands) {
 }
 
 
-// fn parse_edit1_anchors(data_string: &str, commands: Commands) {
-//     let anchors = get_anchors(&data_string);
-// 
+fn parse_edit1_anchors(data_string: &str, commands: Commands) {
+    let anchors = get_anchors(&data_string);
+    println!("{:?}", anchors);
+//
 //     let anchor_configs = anchors.into_iter()
 //         .map(|anchor| {
 //             let base_z = Layers::ANCHOR;
-// 
+//
 //             let base_transform = Transform::from_xyz(
 //                 anchor.pos_x / 32.0 * 48.0,
 //                 anchor.pos_y / 32.0 * -48.0,
 //                 base_z,
 //             );
-// 
+//
 //             let mapped_paths: Vec<MovementStep> = anchor.path_data.into_iter()
 //                 .map(|path| {
 //                     let ease_fn = match path.easing {
@@ -75,7 +76,7 @@ fn parse_edit1_enemies(data_string: &str, commands: Commands) {
 //                         Edit1Easing::SineOut => EaseFunction::SineOut,
 //                         Edit1Easing::SineInOut => EaseFunction::SineInOut,
 //                     };
-// 
+//
 //                     MovementStep {
 //                         target_transform: Transform {
 //                             translation: Vec3::new(
@@ -93,10 +94,10 @@ fn parse_edit1_enemies(data_string: &str, commands: Commands) {
 //                     }
 //                 })
 //                 .collect();
-// 
+//
 //             (base_transform, mapped_paths)
 //         })
 //         .collect();
-// 
+//
 //     spawn_anchors_at(anchor_configs, commands);
-// }
+}

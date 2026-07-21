@@ -76,7 +76,7 @@ fn get_axis(input: &Res<ButtonInput<KeyCode>>, negative: KeyCode, positive: KeyC
 
 fn died(trigger: On<PlayerDiedEvent>, mut query: Query<&mut Transform, With<Player>>) {
     let death_kind = trigger.event().kind;
-    println!("Player died! Reason: {:?}", death_kind);
+    //println!("Player died! Reason: {:?}", death_kind);
 
     if let Ok(mut transform) = query.single_mut() {
         transform.translation = Vec3::new(0.0, 0.0, Layers::PLAYER);

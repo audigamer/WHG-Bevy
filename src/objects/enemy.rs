@@ -66,9 +66,10 @@ pub fn spawn_enemies_at(transforms: Vec<Transform>, mut commands: Commands) {
             collider.clone(),
             MovementMode::Velocity {
                 start: transform,
-                linear_velocity: Vec2::new(1.0, -1.0),
+                linear_velocity: Vec2::new(0.0, 0.0),
                 angular_velocity: 0.0
-            }));
+            }
+        ));
     }
 }
 

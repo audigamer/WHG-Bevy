@@ -6,3 +6,4 @@ pub mod wall;
 pub mod loader;
 pub mod anchor;
 pub mod movement;
+pub mod timeline;

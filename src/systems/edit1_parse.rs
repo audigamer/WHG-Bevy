@@ -134,6 +134,7 @@ pub fn get_wall_positions(json_str: &str) -> Vec<Vec2> {
 // The "* 10" have to be dealt with by dividing each number by 10. I don't know why it's like this
 // but that's how edit1 handles the data
 
+#[derive(Debug)]
 pub struct AnchorData {
     pub pos_x: f32,
     pub pos_y: f32,
@@ -142,7 +143,7 @@ pub struct AnchorData {
     pub layer: i32
 }
 
-
+#[derive(Debug)]
 pub enum Edit1Easing {
     Linear, // lin
     SineIn, // sin
@@ -150,7 +151,7 @@ pub enum Edit1Easing {
     SineInOut, // sio
 }
 
-
+#[derive(Debug)]
 pub struct PathData {
     pub target_x: f32,
     pub target_y: f32,
