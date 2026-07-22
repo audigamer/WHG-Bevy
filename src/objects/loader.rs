@@ -60,17 +60,12 @@ fn parse_edit1_anchors(data_string: &str, commands: Commands) {
 
     let anchor_configs: Vec<_> = anchors.into_iter().map(|anchor| {
         let base_z = Layers::ANCHOR;
-
-        let base_transform = Transform::from_xyz(
-            anchor.pos_x / 32.0 * 48.0,
-            anchor.pos_y / 32.0 * -48.0,
-            base_z,
-        );
-
-        // Timeline sets transform but never reads it, so add index 0 with the initial state
-        let mut durations = vec![0.0];
-        let mut transforms = vec![base_transform];
-        let mut easings = vec![EaseFunction::Linear];
+        
+        // TODO: check if erasing the first default keyframe causes a bug.
+        // If it's fine, then first keyframe being 0.0 is a fundamental constraint of the keyframe.
+        let mut durations = vec![];
+        let mut transforms = vec![];
+        let mut easings = vec![];
 
         for path in anchor.path_data {
             let target_transform = Transform {
