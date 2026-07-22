@@ -21,8 +21,9 @@ fn setup_new_movements(
             MovementMode::Velocity { start, .. } => {
                 commands.entity(entity).insert(*start);
             }
-            MovementMode::Timeline(_timeline) => {
-                // TODO: set transform to timeline transform at time 0
+            MovementMode::Timeline(timeline) => {
+                let transform = timeline.evaluate_at(0.0);
+                commands.entity(entity).insert(transform);
             }
         }
     }
@@ -40,7 +41,9 @@ fn movement_system(query: Query<(&MovementMode, &mut Transform)>, time: Res<Time
                 transform.translation += scale_factor * linear_velocity.extend(0.0);
                 transform.rotate_z(scale_factor * *angular_velocity);
             }
-            MovementMode::Timeline(_) => {}
+            MovementMode::Timeline(timeline) => {
+                *transform = timeline.evaluate_at(time.elapsed_secs())
+            }
             _ => {}
         }
     }
