@@ -59,8 +59,8 @@ fn parse_edit1_anchors(data_string: &str, commands: Commands) {
     let anchors = get_anchors(data_string);
 
     let anchor_configs: Vec<_> = anchors.into_iter().map(|anchor| {
-        let base_z = Layers::ANCHOR;
-        
+        let base_z = 0.0;
+
         // TODO: check if erasing the first default keyframe causes a bug.
         // If it's fine, then first keyframe being 0.0 is a fundamental constraint of the keyframe.
         let mut durations = vec![];
