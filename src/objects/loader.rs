@@ -1,6 +1,6 @@
-use std::time::Duration;
 use bevy::app::App;
 use bevy::prelude::*;
+use crate::common::components::Timeline;
 use crate::common::layers::Layers;
 // use crate::objects::anchor::{spawn_anchors_at, MovementStep};
 use crate::objects::wall::spawn_walls_at;
@@ -55,49 +55,60 @@ fn parse_edit1_enemies(data_string: &str, commands: Commands) {
 
 
 fn parse_edit1_anchors(data_string: &str, commands: Commands) {
-    let anchors = get_anchors(&data_string);
-    println!("{:?}", anchors);
-//
-//     let anchor_configs = anchors.into_iter()
-//         .map(|anchor| {
-//             let base_z = Layers::ANCHOR;
-//
-//             let base_transform = Transform::from_xyz(
-//                 anchor.pos_x / 32.0 * 48.0,
-//                 anchor.pos_y / 32.0 * -48.0,
-//                 base_z,
-//             );
-//
-//             let mapped_paths: Vec<MovementStep> = anchor.path_data.into_iter()
-//                 .map(|path| {
-//                     let ease_fn = match path.easing {
-//                         Edit1Easing::Linear => EaseFunction::Linear,
-//                         Edit1Easing::SineIn => EaseFunction::SineIn,
-//                         Edit1Easing::SineOut => EaseFunction::SineOut,
-//                         Edit1Easing::SineInOut => EaseFunction::SineInOut,
-//                     };
-//
-//                     MovementStep {
-//                         target_transform: Transform {
-//                             translation: Vec3::new(
-//                                 path.target_x / 32.0 * 48.0,
-//                                 path.target_y / 32.0 * -48.0,
-//                                 base_z,
-//                             ),
-//                             // Inject defaults for fields the legacy parser doesn't provide
-//                             rotation: Quat::IDENTITY,
-//                             scale: Vec3::ONE,
-//                         },
-//                         duration: Duration::from_secs_f32(path.time_seconds),
-//                         delay: Duration::from_secs_f32(path.delay_seconds),
-//                         ease: ease_fn,
-//                     }
-//                 })
-//                 .collect();
-//
-//             (base_transform, mapped_paths)
-//         })
-//         .collect();
-//
-//     spawn_anchors_at(anchor_configs, commands);
+    let anchors = get_anchors(data_string);
+
+    let anchor_configs: Vec<_> = anchors.into_iter().map(|anchor| {
+        let base_z = Layers::ANCHOR;
+
+        let base_transform = Transform::from_xyz(
+            anchor.pos_x / 32.0 * 48.0,
+            anchor.pos_y / 32.0 * -48.0,
+            base_z,
+        );
+
+        // Timeline sets transform but never reads it, so add index 0 with the initial state
+        let mut durations = vec![0.0];
+        let mut transforms = vec![base_transform];
+        let mut easings = vec![EaseFunction::Linear];
+
+        for path in anchor.path_data {
+            let target_transform = Transform {
+                translation: Vec3::new(
+                    path.target_x / 32.0 * 48.0,
+                    path.target_y / 32.0 * -48.0,
+                    base_z,
+                ),
+                rotation: Quat::from_rotation_z(path.target_rotation),
+                scale: Vec3::ONE,
+            };
+
+            let ease_fn = match path.easing {
+                Edit1Easing::Linear => EaseFunction::Linear,
+                Edit1Easing::SineIn => EaseFunction::SineIn,
+                Edit1Easing::SineOut => EaseFunction::SineOut,
+                Edit1Easing::SineInOut => EaseFunction::SineInOut,
+            };
+
+            durations.push(path.time_seconds);
+            transforms.push(target_transform);
+            easings.push(ease_fn);
+
+            if path.delay_seconds > 0.0 {
+                durations.push(path.delay_seconds);
+                transforms.push(target_transform);
+                easings.push(EaseFunction::Linear);
+            }
+        }
+
+        let timeline = Timeline {
+            keyframe_durations_seconds: durations.into_boxed_slice(),
+            keyframe_transforms: transforms.into_boxed_slice(),
+            keyframe_easings: easings.into_boxed_slice(),
+        };
+
+        (base_transform, timeline)
+    })
+        .collect();
+
+    spawn_anchors_at(anchor_configs, commands);
 }
