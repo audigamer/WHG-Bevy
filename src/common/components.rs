@@ -24,8 +24,9 @@ pub struct Anchor;
 
 #[derive(Clone, Debug)]
 pub struct Timeline {
-    pub keyframe_times_seconds: Box<[f32]>,
+    pub keyframe_durations_seconds: Box<[f32]>,
     pub keyframe_transforms: Box<[Transform]>,
+    pub keyframe_easings: Box<[EaseFunction]>
 }
 
 #[derive(Component, Clone, Debug)]

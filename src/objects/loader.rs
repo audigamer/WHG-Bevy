@@ -2,6 +2,7 @@ use bevy::app::App;
 use bevy::prelude::*;
 use crate::common::components::Timeline;
 use crate::common::layers::Layers;
+use crate::objects::anchor::spawn_anchors_at;
 // use crate::objects::anchor::{spawn_anchors_at, MovementStep};
 use crate::objects::wall::spawn_walls_at;
 use crate::objects::enemy::spawn_enemies_at;
@@ -106,9 +107,9 @@ fn parse_edit1_anchors(data_string: &str, commands: Commands) {
             keyframe_easings: easings.into_boxed_slice(),
         };
 
-        (base_transform, timeline)
+        timeline
     })
         .collect();
 
-    spawn_anchors_at(anchor_configs, commands);
+    spawn_anchors_at(commands, anchor_configs.into_boxed_slice());
 }

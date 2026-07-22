@@ -196,9 +196,10 @@ pub fn get_anchors(json_str: &str) -> Vec<AnchorData> {
                 if sub_p.len() < 6 {
                     panic!("Malformed movement path structure");
                 }
-
-                let target_x = sub_p[0].parse::<f32>().expect("Failed to parse target X") / 10.0;
-                let target_y = sub_p[1].parse::<f32>().expect("Failed to parse target Y") / 10.0;
+                // * 32.0 because they used tiles instead of pixels only for anchors for some reason
+                // and top left in edit1 is 0.5, 0.5 instead of 0, 0 for some reason
+                let target_x = (sub_p[0].parse::<f32>().expect("Failed to parse target X") - 5.0) * 32.0 / 10.0;
+                let target_y = (sub_p[1].parse::<f32>().expect("Failed to parse target Y") - 5.0) * 32.0 / 10.0;
                 let target_rotation = sub_p[2].parse::<f32>().expect("Failed to parse rotation") / 10.0;
                 let time_seconds = sub_p[3].parse::<f32>().expect("Failed to parse time") / 10.0;
                 let delay_seconds = sub_p[4].parse::<f32>().expect("Failed to parse delay") / 10.0;
