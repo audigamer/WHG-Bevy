@@ -194,9 +194,9 @@ pub fn get_anchors(json_str: &str) -> Vec<AnchorData> {
                 }
 
                 let sub_p: Vec<&str> = movement.split("+a").collect();
-                if sub_p.len() < 6 {
-                    panic!("Malformed movement path structure");
-                }
+                // if sub_p.len() < 6 {
+                //     panic!("Malformed movement path structure");
+                // }
                 // * 32.0 because they used tiles instead of pixels only for anchors for some reason
                 // and top left in edit1 is 0.5, 0.5 instead of 0, 0 for some reason
                 let target_x = (sub_p[0].parse::<f32>().expect("Failed to parse target X") - 5.0) * 32.0 / 10.0;
@@ -211,14 +211,17 @@ pub fn get_anchors(json_str: &str) -> Vec<AnchorData> {
                 // let delay_seconds = sub_p[4].parse::<f32>().expect("Failed to parse delay") / 10.0;
                 let delay_seconds = sub_p[4].parse::<f32>().unwrap_or(0.0) / 10.0;
 
+                let mut easing: Edit1Easing = Edit1Easing::Linear;
+                if sub_p.len() == 6 {
+                    easing = match sub_p[5] {
+                        "lin" => Edit1Easing::Linear,
+                        "sin" => Edit1Easing::SineIn,
+                        "sou" => Edit1Easing::SineOut,
+                        "sio" => Edit1Easing::SineInOut,
+                        _ => Edit1Easing::Linear,
+                    };
+                }
 
-                let easing = match sub_p[5] {
-                    "lin" => Edit1Easing::Linear,
-                    "sin" => Edit1Easing::SineIn,
-                    "sou" => Edit1Easing::SineOut,
-                    "sio" => Edit1Easing::SineInOut,
-                    _ => Edit1Easing::Linear,
-                };
 
                 path_data.push(PathData {
                     target_x,
