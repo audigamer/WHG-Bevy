@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
 use crate::systems::collision::{check_overlap, Collider};
-use crate::common::components::{Enemy, MovementMode, Player, PlayerEnemyCollider};
+use crate::common::components::{Enemy, Player, PlayerEnemyCollider};
 use crate::common::enums::PlayerDeathKind;
 use crate::common::events::PlayerDiedEvent;
 
@@ -36,22 +36,22 @@ fn shape(radius: f32) -> shapes::Circle {
 // }
 
 
-fn spawn_enemy_at(transform: Transform, mut commands: Commands) {
-    let shape = shape(RADIUS + OUTLINE_SIZE / 2.0);
+// fn spawn_enemy_at(transform: Transform, mut commands: Commands) {
+//     let shape = shape(RADIUS + OUTLINE_SIZE / 2.0);
+//
+//     commands.spawn((
+//         Enemy,
+//         ShapeBuilder::with(&shape)
+//             .fill(Color::srgb(0.0, 0.0, 1.0))
+//             .stroke((Color::BLACK, OUTLINE_SIZE))
+//             .build(),
+//         Collider::circle(RADIUS),
+//         transform
+//     ));
+// }
 
-    commands.spawn((
-        Enemy,
-        ShapeBuilder::with(&shape)
-            .fill(Color::srgb(0.0, 0.0, 1.0))
-            .stroke((Color::BLACK, OUTLINE_SIZE))
-            .build(),
-        Collider::circle(RADIUS),
-        transform
-    ));
-}
 
-
-pub fn spawn_enemies_at(transforms: Vec<Transform>, mut commands: Commands) {
+pub fn spawn_enemies_at(transforms: Vec<Transform>, parents: Vec<Option<&(Transform, Entity)>>, mut commands: Commands) {
     let shape = shape(RADIUS + OUTLINE_SIZE / 2.0);
     let built_shape = ShapeBuilder::with(&shape)
         .fill(Color::srgb(0.0, 0.0, 1.0))
@@ -59,24 +59,48 @@ pub fn spawn_enemies_at(transforms: Vec<Transform>, mut commands: Commands) {
         .build();
     let collider = Collider::circle(RADIUS + OUTLINE_SIZE / 2.0);
 
-    for transform in transforms {
-        commands.spawn((
+    for (transform, parent) in transforms.into_iter().zip(parents) {
+
+        let mut adjusted_transform = transform.clone();
+
+        if let Some((parent_transform, _)) = parent {
+            adjusted_transform = transform_relative_to(&transform, &parent_transform);
+        }
+
+        let mut entity_cmds = commands.spawn((
             Enemy,
             built_shape.clone(),
             collider.clone(),
-            MovementMode::Velocity {
-                start: transform,
-                linear_velocity: Vec2::new(0.0, 0.0),
-                angular_velocity: 0.0
-            }
+            adjusted_transform,
+            Visibility::default(),
         ));
+
+        if let Some((_, parent_entity)) = parent {
+            entity_cmds.insert(ChildOf(*parent_entity));
+        }
+    }
+}
+
+
+fn transform_relative_to(target: &Transform, reference: &Transform) -> Transform {
+    let target_affine = target.compute_affine();
+    let reference_affine = reference.compute_affine();
+
+    let relative_affine = reference_affine.inverse() * target_affine;
+
+    let (scale, rotation, translation) = relative_affine.to_scale_rotation_translation();
+
+    Transform {
+        translation,
+        rotation,
+        scale,
     }
 }
 
 
 fn enemy_player_collision(
-    player_query: Query<(&Transform, &PlayerEnemyCollider), With<Player>>,
-    enemy_query: Query<(&Transform, &Collider), With<Enemy>>,
+    player_query: Query<(&GlobalTransform, &PlayerEnemyCollider), With<Player>>,
+    enemy_query: Query<(&GlobalTransform, &Collider), With<Enemy>>,
     mut commands: Commands
 ) {
     let Ok((player_transform, player_enemy_collider)) = player_query.single() else {
@@ -85,9 +109,9 @@ fn enemy_player_collision(
 
     for (enemy_transform, enemy_collider) in enemy_query.iter() {
         if check_overlap(
-            player_transform.translation.truncate(),
+            player_transform,
             &player_enemy_collider.0,
-            enemy_transform.translation.truncate(),
+            enemy_transform,
             enemy_collider
         ) {
             commands.trigger(PlayerDiedEvent { kind: PlayerDeathKind::ENEMY })

@@ -21,15 +21,18 @@ impl Collider {
 
 
 pub fn check_overlap(
-    pos_a: Vec2,
+    transform_a: &GlobalTransform,
     collider_a: &Collider,
-    pos_b: Vec2,
+    transform_b: &GlobalTransform,
     collider_b: &Collider
 ) -> bool {
+
+    let pos_a = transform_a.translation().truncate();
+    let pos_b = transform_b.translation().truncate();
+
     let pose_a = Pose2::translation(pos_a.x, pos_a.y);
     let pose_b = Pose2::translation(pos_b.x, pos_b.y);
 
-    // Dynamic dispatch over the parry shapes
     let shape_a: &dyn parry2d::shape::Shape = match collider_a {
         Collider::Ball(b) => b,
         Collider::Cuboid(c) => c,

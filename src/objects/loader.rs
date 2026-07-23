@@ -17,15 +17,15 @@ impl Plugin for LoaderPlugin {
 }
 
 
-fn parse_level_file(commands: Commands) {
+fn parse_level_file(commands: Commands, query: Query<&Transform>) {
     let content = std::fs::read_to_string("assets/level.txt").unwrap();
-    parse_edit1_level(content, commands)
+    parse_edit1_level(content, commands, query)
 }
 
-fn parse_edit1_level(data_string: String, mut commands: Commands) {
+fn parse_edit1_level(data_string: String, mut commands: Commands, query: Query<&Transform>) {
     //parse_edit1_walls(&data_string, commands.reborrow());
-    parse_edit1_enemies(&data_string, commands.reborrow());
-    parse_edit1_anchors(&data_string, commands);
+    let anchors = parse_edit1_anchors(&data_string, commands.reborrow());
+    parse_edit1_enemies(&data_string, anchors, commands.reborrow());
 }
 
 fn parse_edit1_walls(data_string: &str, commands: Commands) {
@@ -42,20 +42,25 @@ fn parse_edit1_walls(data_string: &str, commands: Commands) {
 }
 
 
-fn parse_edit1_enemies(data_string: &str, commands: Commands) {
+fn parse_edit1_enemies(data_string: &str, anchors: Vec<(Transform, Entity)>, commands: Commands) {
     let enemies = get_enemies(&data_string);
 
-    let positions = enemies.into_iter()
+    let positions = enemies.clone().into_iter()
         .map(|enemy| {
             Transform::from_xyz(enemy.pos_x / 32.0 * 48.0, enemy.pos_y / 32.0 * -48.0, Layers::ENEMY)
         })
         .collect();
 
-    spawn_enemies_at(positions, commands);
+    let parents = enemies.into_iter()
+        .map(|enemy| {
+            anchors.get(enemy.linked_to as usize) })
+        .collect();
+
+    spawn_enemies_at(positions, parents, commands);
 }
 
 
-fn parse_edit1_anchors(data_string: &str, commands: Commands) {
+fn parse_edit1_anchors(data_string: &str, commands: Commands) -> Vec<(Transform, Entity)> {
     let anchors = get_anchors(data_string);
 
     let anchor_configs: Vec<_> = anchors.into_iter().map(|anchor| {
@@ -106,5 +111,5 @@ fn parse_edit1_anchors(data_string: &str, commands: Commands) {
     })
         .collect();
 
-    spawn_anchors_at(commands, anchor_configs.into_boxed_slice());
+    spawn_anchors_at(commands, anchor_configs.clone().into_boxed_slice())
 }

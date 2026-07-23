@@ -49,6 +49,7 @@ fn get_data<'a>(data: &str, storage: &'a mut Value) -> &'a Vec<Value> {
 
 
 // stored as [["{pos_x}|{pos_y}|{linked_to}|{layer}"]]
+#[derive(Clone)]
 pub struct Edit1Enemy {
     pub pos_x: f32,
     pub pos_y: f32,

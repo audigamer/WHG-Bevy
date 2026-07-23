@@ -12,14 +12,20 @@ use crate::common::components::{Anchor, MovementMode, Timeline};
 // }
 
 
-pub fn spawn_anchors_at(mut commands: Commands, timelines: Box<[Timeline]>) {
+pub fn spawn_anchors_at(mut commands: Commands, timelines: Box<[Timeline]>) -> Vec<(Transform, Entity)> {
+    let mut entities_initial_transforms: Vec<(Transform, Entity)> = vec![];
     for timeline in timelines {
-        commands.spawn((
-            Anchor,
-            MovementMode::Timeline(timeline),
-            // ShapeBuilder::with(&shape(14.0))
-            //     .fill(Color::srgb(1.0, 0.0, 1.0))
-            //     .build()
-        ));
+        entities_initial_transforms.push((
+            timeline.keyframe_transforms[0], // empty timeline is illegal
+            commands.spawn((
+                Anchor,
+                MovementMode::Timeline(timeline),
+                Visibility::default()
+            )).id()
+            )
+        )
+        
     }
+
+    entities_initial_transforms
 }
