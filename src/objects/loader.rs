@@ -1,6 +1,6 @@
 use bevy::app::App;
 use bevy::prelude::*;
-use crate::common::components::Timeline;
+use crate::common::components::{Timeline, Transform2D};
 use crate::common::layers::Layers;
 use crate::objects::anchor::spawn_anchors_at;
 // use crate::objects::anchor::{spawn_anchors_at, MovementStep};
@@ -23,7 +23,7 @@ fn parse_level_file(commands: Commands, query: Query<&Transform>) {
 }
 
 fn parse_edit1_level(data_string: String, mut commands: Commands, query: Query<&Transform>) {
-    //parse_edit1_walls(&data_string, commands.reborrow());
+    parse_edit1_walls(&data_string, commands.reborrow());
     let anchors = parse_edit1_anchors(&data_string, commands.reborrow());
     parse_edit1_enemies(&data_string, anchors, commands.reborrow());
 }
@@ -73,14 +73,14 @@ fn parse_edit1_anchors(data_string: &str, commands: Commands) -> Vec<(Transform,
         let mut easings = vec![];
 
         for path in anchor.path_data {
-            let target_transform = Transform {
-                translation: Vec3::new(
+            let target_transform = Transform2D {
+                position: Vec2::new(
                     path.target_x / 32.0 * 48.0,
-                    path.target_y / 32.0 * -48.0,
-                    base_z,
+                    path.target_y / 32.0 * -48.0
                 ),
-                rotation: Quat::from_rotation_z(path.target_rotation),
-                scale: Vec3::ONE,
+                z_index: base_z,
+                rotation: path.target_rotation,
+                scale: Vec2::ONE,
             };
 
             let ease_fn = match path.easing {

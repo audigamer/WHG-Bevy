@@ -16,7 +16,7 @@ pub fn spawn_anchors_at(mut commands: Commands, timelines: Box<[Timeline]>) -> V
     let mut entities_initial_transforms: Vec<(Transform, Entity)> = vec![];
     for timeline in timelines {
         entities_initial_transforms.push((
-            timeline.keyframe_transforms[0], // empty timeline is illegal
+            timeline.keyframe_transforms[0].to_transform(), // empty timeline is illegal
             commands.spawn((
                 Anchor,
                 MovementMode::Timeline(timeline),

@@ -41,7 +41,7 @@ impl Transform2D {
     pub fn to_transform(self) -> Transform {
         Transform {
             translation: self.position.extend(self.z_index),
-            rotation: Quat::from_rotation_z(self.rotation),
+            rotation: Quat::from_rotation_z(self.rotation.to_radians()),
             scale: self.scale.extend(1.0)
         }
     }

@@ -1,8 +1,8 @@
 use bevy::prelude::*;
-use crate::common::components::Timeline;
+use crate::common::components::{Timeline, Transform2D};
 
 impl Timeline {
-    pub fn evaluate_at(&self, mut time: f32) -> Transform {
+    pub fn evaluate_at(&self, mut time: f32) -> Transform2D {
         let total_duration: f32 = self.keyframe_durations_seconds.iter().sum();
         if total_duration <= 0.0 || self.keyframe_transforms.len() == 1 {
             return self.keyframe_transforms[0];
@@ -12,29 +12,24 @@ impl Timeline {
 
 
 
-        for i in 0..self.keyframe_durations_seconds.len() {
+        for i in 1..self.keyframe_durations_seconds.len() {
             let duration = self.keyframe_durations_seconds[i];
 
             if time <= duration {
-                // Next keyframe wraps around if at the end of the list
-                let next_idx = (i + 1) % self.keyframe_transforms.len();
+                let prev_idx = i - 1; // Previous keyframe (source)
+                let curr_idx = i;     // Current keyframe (target)
 
                 let raw_t = if duration > 0.0 { time / duration } else { 1.0 };
 
                 let eased_t = match self.keyframe_easings.get(i) {
-                    Some(easing) => easing.sample(raw_t).unwrap_or(0.0),
+                    Some(easing) => easing.sample(raw_t).unwrap_or(raw_t),
                     None => raw_t,
                 };
 
-                // return self.keyframe_transforms[i].lerp(
-                //     &self.keyframe_transforms[next_idx],
-                //     eased_t,
-                // );
-
                 return lerp_transform_2d(
-                    &self.keyframe_transforms[i],
-                    &self.keyframe_transforms[next_idx],
-                    eased_t
+                    &self.keyframe_transforms[prev_idx],
+                    &self.keyframe_transforms[curr_idx],
+                    eased_t,
                 );
             }
 
@@ -46,18 +41,12 @@ impl Timeline {
 }
 
 
-fn lerp_transform_2d(start: &Transform, end: &Transform, t: f32) -> Transform {
-    let translation_2d = start.translation.xy().lerp(end.translation.xy(), t);
+fn lerp_transform_2d(start: &Transform2D, end: &Transform2D, t: f32) -> Transform2D {
+    let position = start.position.lerp(end.position, t);
+    let z_index = end.z_index; // snap to the end z index, usually z indices don't change.
+    let rotation = start.rotation + (end.rotation - start.rotation) * t;
+    let scale = start.scale.lerp(end.scale, t);
 
-    let start_angle = start.rotation.to_euler(EulerRot::ZYX).0;
-    let end_angle = end.rotation.to_euler(EulerRot::ZYX).0;
-    let interpolated_angle = start_angle + (end_angle - start_angle) * t;
-
-    let scale_2d = start.scale.xy().lerp(end.scale.xy(), t);
-
-    Transform {
-        translation: translation_2d.extend(start.translation.z),
-        rotation: Quat::from_rotation_z(interpolated_angle),
-        scale: scale_2d.extend(start.scale.z),
-    }
+    Transform2D {
+        position, z_index, rotation, scale }
 }
