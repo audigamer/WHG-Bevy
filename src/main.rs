@@ -6,6 +6,7 @@ use bevy_prototype_lyon::prelude::*;
 mod common;
 pub mod objects;
 pub mod systems;
+pub mod plugins;
 
 use objects::player::PlayerPlugin;
 use objects::enemy::EnemyPlugin;
@@ -13,7 +14,6 @@ use objects::floor::FloorPlugin;
 use crate::objects::camera::CameraPlugin;
 use crate::objects::loader::LoaderPlugin;
 use crate::objects::movement::MovementPlugin;
-use crate::objects::wall::WallPlugin;
 
 fn main() {
     App::new()
@@ -30,7 +30,6 @@ fn main() {
         .add_plugins(PlayerPlugin)
         .add_plugins(EnemyPlugin)
         .add_plugins(FloorPlugin)
-        .add_plugins(WallPlugin)
         .add_plugins(CameraPlugin)
         .add_plugins(LoaderPlugin)
         .add_plugins(MovementPlugin)

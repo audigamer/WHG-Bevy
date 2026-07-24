@@ -15,9 +15,6 @@ fn setup_new_movements(
 ) {
     for (entity, mode) in &query {
         match mode {
-            MovementMode::Static(transform) => {
-                commands.entity(entity).insert(*transform);
-            }
             MovementMode::Velocity { start, .. } => {
                 commands.entity(entity).insert(*start);
             }
@@ -44,7 +41,6 @@ fn movement_system(query: Query<(&MovementMode, &mut Transform)>, time: Res<Time
             MovementMode::Timeline(timeline) => {
                 *transform = timeline.evaluate_at(time.elapsed_secs()).to_transform()
             }
-            _ => {}
         }
     }
 }

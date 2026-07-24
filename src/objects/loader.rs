@@ -18,13 +18,13 @@ impl Plugin for LoaderPlugin {
 }
 
 
-fn parse_level_file(commands: Commands, query: Query<&Transform>) {
+fn parse_level_file(commands: Commands) {
     let content = std::fs::read_to_string("assets/level.txt").unwrap();
-    parse_edit1_level(content, commands, query)
+    parse_edit1_level(content, commands)
 }
 
-fn parse_edit1_level(data_string: String, mut commands: Commands, query: Query<&Transform>) {
-    //parse_edit1_walls(&data_string, commands.reborrow());
+fn parse_edit1_level(data_string: String, mut commands: Commands) {
+    parse_edit1_walls(&data_string, commands.reborrow());
     let anchors = parse_edit1_anchors(&data_string, commands.reborrow());
     parse_edit1_enemies(&data_string, anchors, commands.reborrow());
 }

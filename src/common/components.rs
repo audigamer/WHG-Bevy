@@ -15,6 +15,7 @@ pub struct Enemy;
 
 #[derive(Component)]
 pub struct Wall {
+    #[allow(unused)]
     pub size: Vec2
 }
 
@@ -49,8 +50,8 @@ impl Transform2D {
 
 
 #[derive(Component, Clone, Debug)]
+#[allow(dead_code)]
 pub enum MovementMode {
-    Static(Transform),
     Velocity {
         start: Transform,
         linear_velocity: Vec2,

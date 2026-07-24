@@ -1,6 +1,4 @@
 use bevy::prelude::*;
-use bevy_prototype_lyon::prelude::*;
-use bevy_prototype_lyon::shapes;
 use crate::common::components::{Anchor, MovementMode, Timeline};
 
 

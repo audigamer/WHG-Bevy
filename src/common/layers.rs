@@ -1,5 +1,6 @@
 pub struct Layers;
 
+#[allow(dead_code)]
 impl Layers {
     pub const FLOOR: f32 = 0.0;
     pub const COIN: f32 = 1.0;

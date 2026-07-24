@@ -1,25 +1,10 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
-use crate::common::components::{Player, Wall};
+use crate::common::components::Wall;
 use crate::common::layers::Layers;
 use crate::systems::collision::Collider;
 
-pub struct WallPlugin;
-
-impl Plugin for WallPlugin {
-    fn build(&self, app: &mut App) {
-        //app.add_systems(Startup, spawn_wall_system);
-        //     .add_systems(Update, );
-    }
-}
-
 const OUTLINE_SIZE: f32 = 6.0;
-
-fn spawn_wall_system(commands: Commands) {
-    spawn_walls_at(vec![
-        (Vec2::new(0.0, -96.0), Vec2::new(144.0, 48.0))
-    ], commands)
-}
 
 
 fn spawn_wall_at(position: Vec2, size: Vec2, commands: &mut Commands) {

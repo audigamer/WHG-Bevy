@@ -74,8 +74,8 @@ fn get_axis(input: &Res<ButtonInput<KeyCode>>, negative: KeyCode, positive: KeyC
     pos - neg
 }
 
-fn died(trigger: On<PlayerDiedEvent>, mut query: Query<&mut Transform, With<Player>>) {
-    let death_kind = trigger.event().kind;
+fn died(_trigger: On<PlayerDiedEvent>, mut query: Query<&mut Transform, With<Player>>) {
+    //let death_kind = trigger.event().kind;
     //println!("Player died! Reason: {:?}", death_kind);
 
     if let Ok(mut transform) = query.single_mut() {
