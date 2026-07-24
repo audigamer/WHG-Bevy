@@ -1,5 +1,6 @@
 use bevy::app::App;
 use bevy::prelude::*;
+use bevy::prelude::ops::abs;
 use crate::common::components::{Timeline, Transform2D};
 use crate::common::layers::Layers;
 use crate::objects::anchor::spawn_anchors_at;
@@ -23,7 +24,7 @@ fn parse_level_file(commands: Commands, query: Query<&Transform>) {
 }
 
 fn parse_edit1_level(data_string: String, mut commands: Commands, query: Query<&Transform>) {
-    parse_edit1_walls(&data_string, commands.reborrow());
+    //parse_edit1_walls(&data_string, commands.reborrow());
     let anchors = parse_edit1_anchors(&data_string, commands.reborrow());
     parse_edit1_enemies(&data_string, anchors, commands.reborrow());
 }
@@ -72,34 +73,62 @@ fn parse_edit1_anchors(data_string: &str, commands: Commands) -> Vec<(Transform,
         let mut transforms = vec![];
         let mut easings = vec![];
 
-        for path in anchor.path_data {
-            let target_transform = Transform2D {
-                position: Vec2::new(
-                    path.target_x / 32.0 * 48.0,
-                    path.target_y / 32.0 * -48.0
-                ),
-                z_index: base_z,
-                rotation: path.target_rotation,
-                scale: Vec2::ONE,
-            };
+        let mut accumulated_rotation: f32 = 0.0;
+        let mut iterations: i32 = 0;
 
-            let ease_fn = match path.easing {
-                Edit1Easing::Linear => EaseFunction::Linear,
-                Edit1Easing::SineIn => EaseFunction::SineIn,
-                Edit1Easing::SineOut => EaseFunction::SineOut,
-                Edit1Easing::SineInOut => EaseFunction::SineInOut,
-            };
+        const EPSILON_DEGREES: f32 = 1.0;
+        const ITERATION_LIMIT: i32 = 8; // the highest iterations a standard keyframe
+        // will take to make a full circle is 8, because Edit1 allows rotations in
+        // 45 degree increments only, and 360 / 45 = 8.
 
-            durations.push(path.time_seconds);
-            transforms.push(target_transform);
-            easings.push(ease_fn);
+        let path_data_length = anchor.path_data.len();
 
-            if path.delay_seconds > 0.0 {
-                durations.push(path.delay_seconds);
+        loop {
+            for path in &anchor.path_data {
+                accumulated_rotation += path.target_rotation;
+
+                let target_transform = Transform2D {
+                    position: Vec2::new(
+                        path.target_x / 32.0 * 48.0,
+                        path.target_y / 32.0 * -48.0
+                    ),
+                    z_index: base_z,
+                    rotation: accumulated_rotation,
+                    scale: Vec2::ONE,
+                };
+
+                //println!("accumulated rotation: {}", accumulated_rotation);
+
+
+                let ease_fn = match path.easing {
+                    Edit1Easing::Linear => EaseFunction::Linear,
+                    Edit1Easing::SineIn => EaseFunction::SineIn,
+                    Edit1Easing::SineOut => EaseFunction::SineOut,
+                    Edit1Easing::SineInOut => EaseFunction::SineInOut,
+                };
+
+                durations.push(path.time_seconds);
                 transforms.push(target_transform);
+                easings.push(ease_fn);
+
+                if path.delay_seconds > 0.0 {
+                    durations.push(path.delay_seconds);
+                    transforms.push(target_transform);
+                    easings.push(EaseFunction::Linear);
+                }
+            }
+
+            if abs(accumulated_rotation % 360.0) < EPSILON_DEGREES
+                    || iterations > ITERATION_LIMIT * path_data_length as i32 {
+                break;
+            } else {
+                durations.push(0.0);
+                transforms.push(*transforms.last().unwrap());
                 easings.push(EaseFunction::Linear);
+                iterations += 1;
             }
         }
+
 
         let timeline = Timeline {
             keyframe_durations_seconds: durations.into_boxed_slice(),

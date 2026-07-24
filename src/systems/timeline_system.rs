@@ -47,6 +47,5 @@ fn lerp_transform_2d(start: &Transform2D, end: &Transform2D, t: f32) -> Transfor
     let rotation = start.rotation + (end.rotation - start.rotation) * t;
     let scale = start.scale.lerp(end.scale, t);
 
-    Transform2D {
-        position, z_index, rotation, scale }
+    Transform2D { position, z_index, rotation, scale }
 }

@@ -201,9 +201,10 @@ pub fn get_anchors(json_str: &str) -> Vec<AnchorData> {
                 // and top left in edit1 is 0.5, 0.5 instead of 0, 0 for some reason
                 let target_x = (sub_p[0].parse::<f32>().expect("Failed to parse target X") - 5.0) * 32.0 / 10.0;
                 let target_y = (sub_p[1].parse::<f32>().expect("Failed to parse target Y") - 5.0) * 32.0 / 10.0;
-                println!("{}", sub_p[2]);
+
                 //let target_rotation = sub_p[2].parse::<f32>().expect("Failed to parse rotation") / 10.0;
-                let target_rotation = sub_p[2].parse::<f32>().unwrap_or(0.0) / 10.0;
+                let target_rotation = sub_p[2].parse::<f32>().unwrap_or(0.0) /*/ 10.0*/;
+                // bug found, too lazy to fix surrounding documentation and stuff!         ^^^^^^
 
                 // let time_seconds = sub_p[3].parse::<f32>().expect("Failed to parse time") / 10.0;
                 let time_seconds = sub_p[3].parse::<f32>().unwrap_or(0.0) / 10.0;
