@@ -25,9 +25,28 @@ pub struct Anchor;
 #[derive(Clone, Debug)]
 pub struct Timeline {
     pub keyframe_durations_seconds: Box<[f32]>,
-    pub keyframe_transforms: Box<[Transform]>,
+    pub keyframe_transforms: Box<[Transform2D]>,
     pub keyframe_easings: Box<[EaseFunction]>
 }
+
+#[derive(Copy, Clone, Debug)]
+pub struct Transform2D {
+    pub position: Vec2,
+    pub z_index: f32,
+    pub rotation: f32,
+    pub scale: Vec2
+}
+
+impl Transform2D {
+    pub fn to_transform(self) -> Transform {
+        Transform {
+            translation: self.position.extend(self.z_index),
+            rotation: Quat::from_rotation_z(self.rotation),
+            scale: self.scale.extend(1.0)
+        }
+    }
+}
+
 
 #[derive(Component, Clone, Debug)]
 pub enum MovementMode {
