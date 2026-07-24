@@ -7,8 +7,8 @@ use crate::common::layers::Layers;
 
 pub struct PlayerPlugin;
 
-const FILL_SIZE: f32 = 28.0;
-const OUTLINE_SIZE: f32 = 6.0;
+const FILL_SIZE: f32 = 24.0;
+const OUTLINE_SIZE: f32 = 7.0;
 
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {

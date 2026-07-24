@@ -14,8 +14,10 @@ impl Plugin for EnemyPlugin {
 }
 
 
-const RADIUS: f32 = 8.0;
-const OUTLINE_SIZE: f32 = 6.0;
+const RADIUS: f32 = 7.0;
+const OUTLINE_SIZE: f32 = 7.0;
+
+const LENIENT_EPSILON: f32 = 0.1;
 
 
 fn shape(radius: f32) -> shapes::Circle {
@@ -57,7 +59,7 @@ pub fn spawn_enemies_at(transforms: Vec<Transform>, parents: Vec<Option<&(Transf
         .fill(Color::srgb(0.0, 0.0, 1.0))
         .stroke((Color::BLACK, OUTLINE_SIZE))
         .build();
-    let collider = Collider::circle(RADIUS + OUTLINE_SIZE / 2.0);
+    let collider = Collider::circle(RADIUS + OUTLINE_SIZE - LENIENT_EPSILON);
 
     for (transform, parent) in transforms.into_iter().zip(parents) {
 
