@@ -14,7 +14,7 @@ pub struct LoaderPlugin;
 
 impl Plugin for LoaderPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, parse_level_file);
+        app.add_systems(PreStartup, parse_level_file);
     }
 }
 
