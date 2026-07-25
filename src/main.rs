@@ -12,8 +12,9 @@ use objects::player::PlayerPlugin;
 use objects::enemy::EnemyPlugin;
 use objects::floor::FloorPlugin;
 use crate::objects::camera::CameraPlugin;
-use crate::objects::loader::LoaderPlugin;
+use plugins::loader::LoaderPlugin;
 use crate::objects::movement::MovementPlugin;
+use crate::plugins::cheats::CheatPlugin;
 
 fn main() {
     App::new()
@@ -33,5 +34,6 @@ fn main() {
         .add_plugins(CameraPlugin)
         .add_plugins(LoaderPlugin)
         .add_plugins(MovementPlugin)
+        .add_plugins(CheatPlugin)
         .run();
 }
