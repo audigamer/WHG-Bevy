@@ -5,3 +5,6 @@ use crate::common::enums::PlayerDeathKind;
 pub struct PlayerDiedEvent {
     pub(crate) kind: PlayerDeathKind
 }
+
+#[derive(Event)]
+pub struct CheckpointSaveEvent;

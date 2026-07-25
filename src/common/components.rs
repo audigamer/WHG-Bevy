@@ -19,7 +19,7 @@ pub struct Wall {
     pub size: Vec2
 }
 
-#[derive(Eq, PartialEq)]
+#[derive(Eq, PartialEq, Clone, Copy)]
 pub enum CheckpointType {
     Start, Checkpoint, Finish
 }

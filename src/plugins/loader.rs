@@ -4,8 +4,7 @@ use bevy::prelude::ops::abs;
 use crate::common::components::{Timeline, Transform2D};
 use crate::common::layers::Layers;
 use crate::objects::anchor::spawn_anchors_at;
-use crate::objects::checkpoint::spawn_checkpoints_at;
-// use crate::objects::anchor::{spawn_anchors_at, MovementStep};
+use crate::objects::checkpoint::{spawn_checkpoints_at, ActiveSpawnPoint};
 use crate::objects::wall::spawn_walls_at;
 use crate::objects::enemy::spawn_enemies_at;
 use crate::systems::edit1_parse::{get_wall_positions, get_enemies, get_anchors, Edit1Easing, get_checkpoints};
@@ -19,19 +18,19 @@ impl Plugin for LoaderPlugin {
 }
 
 
-fn parse_level_file(commands: Commands) {
+fn parse_level_file(commands: Commands, active_spawn_point: ResMut<ActiveSpawnPoint>) {
     let content = std::fs::read_to_string("assets/level.txt").unwrap();
-    parse_edit1_level(content, commands)
+    parse_edit1_level(content, commands, active_spawn_point);
 }
 
-fn parse_edit1_level(data_string: String, mut commands: Commands) {
+fn parse_edit1_level(data_string: String, mut commands: Commands, active_spawn_point: ResMut<ActiveSpawnPoint>) {
     parse_edit1_walls(&data_string, commands.reborrow());
     let anchors = parse_edit1_anchors(&data_string, commands.reborrow());
     parse_edit1_enemies(&data_string, anchors, commands.reborrow());
-    parse_edit1_checkpoints(&data_string, commands.reborrow())
+    parse_edit1_checkpoints(&data_string, commands.reborrow(), active_spawn_point)
 }
 
-fn parse_edit1_checkpoints(data_string: &str, commands: Commands) {
+fn parse_edit1_checkpoints(data_string: &str, commands: Commands, active_spawn_point: ResMut<ActiveSpawnPoint>) {
     let data = get_checkpoints(data_string);
     let pos_size_type = data
         .into_iter()
@@ -39,7 +38,7 @@ fn parse_edit1_checkpoints(data_string: &str, commands: Commands) {
             (Vec2::new(cp.pos_x, cp.pos_y), Vec2::new(cp.size_x, cp.size_y), cp.checkpoint_type)
         })
         .collect();
-    spawn_checkpoints_at(commands, pos_size_type)
+    spawn_checkpoints_at(commands, pos_size_type, active_spawn_point);
 }
 
 fn parse_edit1_walls(data_string: &str, commands: Commands) {

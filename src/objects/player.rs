@@ -4,6 +4,7 @@ use crate::systems::collision::{calculate_slide_movement, Collider};
 use crate::common::components::{PlayerEnemyCollider, Player, Wall, PlayerWallCollider, Checkpoint, CheckpointType};
 use crate::common::events::PlayerDiedEvent;
 use crate::common::layers::Layers;
+use crate::objects::checkpoint::ActiveSpawnPoint;
 
 pub struct PlayerPlugin;
 
@@ -19,18 +20,11 @@ impl Plugin for PlayerPlugin {
 }
 
 
-fn spawn_player(mut commands: Commands, spawn_cp_query: Query<(&Checkpoint, &Transform)>) {
+fn spawn_player(mut commands: Commands, spawn_location: Res<ActiveSpawnPoint>) {
     let shape = shapes::Rectangle {
         extents: Vec2::new(FILL_SIZE + OUTLINE_SIZE, FILL_SIZE + OUTLINE_SIZE),
         ..default()
     };
-
-    let spawn_cp_transform = spawn_cp_query
-        .iter()
-        .find_map(|(cp, transform)| {
-            (cp.checkpoint_type == CheckpointType::Start).then_some(transform)
-        })
-        .expect("Start checkpoint is missing from level");
 
     commands.spawn((
         Player,
@@ -41,8 +35,8 @@ fn spawn_player(mut commands: Commands, spawn_cp_query: Query<(&Checkpoint, &Tra
         PlayerEnemyCollider(Collider::rectangle(FILL_SIZE, FILL_SIZE)),
         PlayerWallCollider(Collider::rectangle(FILL_SIZE + 2.0 * OUTLINE_SIZE, FILL_SIZE + 2.0 * OUTLINE_SIZE)),
         Transform::from_xyz(
-            spawn_cp_transform.translation.x,
-            spawn_cp_transform.translation.y,
+            spawn_location.0.x,
+            spawn_location.0.y,
             Layers::PLAYER),
     ));
 }
@@ -85,11 +79,19 @@ fn get_axis(input: &Res<ButtonInput<KeyCode>>, negative: KeyCode, positive: KeyC
     pos - neg
 }
 
-fn died(_trigger: On<PlayerDiedEvent>, mut query: Query<&mut Transform, With<Player>>) {
+fn died(
+    _trigger: On<PlayerDiedEvent>,
+    mut query: Query<&mut Transform, With<Player>>,
+    spawn_location: Res<ActiveSpawnPoint>
+) {
     //let death_kind = trigger.event().kind;
     //println!("Player died! Reason: {:?}", death_kind);
 
     if let Ok(mut transform) = query.single_mut() {
-        transform.translation = Vec3::new(0.0, 0.0, Layers::PLAYER);
+        transform.translation = Vec3::new(
+            spawn_location.0.x,
+            spawn_location.0.y,
+            Layers::PLAYER
+        );
     }
 }

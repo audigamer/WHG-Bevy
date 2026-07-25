@@ -13,6 +13,7 @@ use objects::enemy::EnemyPlugin;
 use objects::floor::FloorPlugin;
 use crate::objects::camera::CameraPlugin;
 use plugins::loader::LoaderPlugin;
+use crate::objects::checkpoint::CheckpointPlugin;
 use crate::objects::movement::MovementPlugin;
 use crate::plugins::cheats::CheatPlugin;
 
@@ -31,6 +32,7 @@ fn main() {
         .add_plugins(PlayerPlugin)
         .add_plugins(EnemyPlugin)
         .add_plugins(FloorPlugin)
+        .add_plugins(CheckpointPlugin)
         .add_plugins(CameraPlugin)
         .add_plugins(LoaderPlugin)
         .add_plugins(MovementPlugin)
