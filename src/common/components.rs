@@ -19,6 +19,16 @@ pub struct Wall {
     pub size: Vec2
 }
 
+#[derive(Eq, PartialEq)]
+pub enum CheckpointType {
+    Start, Checkpoint, Finish
+}
+
+#[derive(Component)]
+pub struct Checkpoint {
+    pub size: Vec2,
+    pub checkpoint_type: CheckpointType
+}
 #[derive(Component)]
 pub struct Anchor;
 

@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
 use crate::systems::collision::{calculate_slide_movement, Collider};
-use crate::common::components::{PlayerEnemyCollider, Player, Wall, PlayerWallCollider};
+use crate::common::components::{PlayerEnemyCollider, Player, Wall, PlayerWallCollider, Checkpoint, CheckpointType};
 use crate::common::events::PlayerDiedEvent;
 use crate::common::layers::Layers;
 
@@ -18,11 +18,19 @@ impl Plugin for PlayerPlugin {
     }
 }
 
-fn spawn_player(mut commands: Commands) {
+
+fn spawn_player(mut commands: Commands, spawn_cp_query: Query<(&Checkpoint, &Transform)>) {
     let shape = shapes::Rectangle {
         extents: Vec2::new(FILL_SIZE + OUTLINE_SIZE, FILL_SIZE + OUTLINE_SIZE),
         ..default()
     };
+
+    let spawn_cp_transform = spawn_cp_query
+        .iter()
+        .find_map(|(cp, transform)| {
+            (cp.checkpoint_type == CheckpointType::Start).then_some(transform)
+        })
+        .expect("Start checkpoint is missing from level");
 
     commands.spawn((
         Player,
@@ -32,7 +40,10 @@ fn spawn_player(mut commands: Commands) {
             .build(),
         PlayerEnemyCollider(Collider::rectangle(FILL_SIZE, FILL_SIZE)),
         PlayerWallCollider(Collider::rectangle(FILL_SIZE + 2.0 * OUTLINE_SIZE, FILL_SIZE + 2.0 * OUTLINE_SIZE)),
-        Transform::from_xyz(0.0, 0.0, 1.0),
+        Transform::from_xyz(
+            spawn_cp_transform.translation.x,
+            spawn_cp_transform.translation.y,
+            Layers::PLAYER),
     ));
 }
 

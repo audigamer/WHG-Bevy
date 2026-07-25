@@ -29,6 +29,7 @@
 
 use bevy::prelude::Vec2;
 use serde_json::Value;
+use crate::common::components::CheckpointType;
 
 fn split_data_slices(data: &str) -> Vec<&str> {
     data.split("dataSlice").collect()
@@ -75,7 +76,7 @@ pub fn get_enemies(json_str: &str) -> Vec<Edit1Enemy> {
         // }
 
         let pos_x = p[0].parse::<f32>().expect("Encountered an error while trying to read enemy X pos");
-        let pos_y = p[1].parse::<f32>().expect("Encountered an error while trying to read enemy X pos"); // Kept your original message, though likely meant Y pos!
+        let pos_y = p[1].parse::<f32>().expect("Encountered an error while trying to read enemy Y pos");
 
         // TODO: improve algorithm :)
         let linked_to;
@@ -245,4 +246,59 @@ pub fn get_anchors(json_str: &str) -> Vec<AnchorData> {
     }
 
     anchors
+}
+
+
+pub struct CheckpointData {
+    pub pos_x: f32,
+    pub pos_y: f32,
+    pub rotation: f32,
+    pub size_x: f32,
+    pub size_y: f32,
+    pub checkpoint_type: CheckpointType,
+}
+
+pub fn get_checkpoints(json_str: &str) -> Vec<CheckpointData> {
+    let wall_data = split_data_slices(json_str)[1];
+    let mut storage = Value::Null;
+    let data_array = get_data(wall_data, &mut storage);
+
+    let mut checkpoints = Vec::new();
+
+    for item in data_array {
+        let pipe_string = item[0][0].as_str().unwrap_or_else(|| {
+            panic!("Encountered an error while trying to read level");
+        });
+
+        let p: Vec<&str> = pipe_string.split('|').collect();
+
+        let pos_x = p[0].parse::<f32>().expect("Failed to parse checkpoint X");
+        let pos_y = p[1].parse::<f32>().expect("Failed to parse checkpoint Y");
+        let rotation = p[2].parse::<f32>().expect("Failed to parse checkpoint rotation");
+        let size_x = p[3].parse::<f32>().expect("Failed to parse checkpoint size X");
+        let size_y = p[4].parse::<f32>().expect("Failed to parse checkpoint size Y");
+        let checkpoint_type = p[5].parse::<char>().expect("Failed to parse checkpoint type");
+
+        let checkpoint_type = match checkpoint_type {
+            's' => CheckpointType::Start,
+            'c' => CheckpointType::Checkpoint,
+            'f' => CheckpointType::Finish,
+            _ => CheckpointType::Checkpoint
+        };
+        let size_x = size_x * 48.0 / 32.0;
+        let size_y = size_y * 48.0 / 32.0;
+        let pos_x = pos_x * 48.0 / 32.0 + size_x / 2.0;
+        let pos_y = pos_y * -48.0 / 32.0 - size_y / 2.0;
+
+        checkpoints.push(CheckpointData {
+            pos_x,
+            pos_y,
+            rotation,
+            size_x,
+            size_y,
+            checkpoint_type
+        });
+    }
+
+    checkpoints
 }
