@@ -19,7 +19,7 @@ impl Plugin for LoaderPlugin {
 
 
 fn parse_level_file(commands: Commands) {
-    let content = std::fs::read_to_string("assets/level.txt").unwrap();
+    let content = std::fs::read_to_string("../../assets/level.txt").unwrap();
     parse_edit1_level(content, commands)
 }
 
