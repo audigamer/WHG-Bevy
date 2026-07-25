@@ -204,8 +204,10 @@ pub fn get_anchors(json_str: &str) -> Vec<AnchorData> {
                 let target_y = (sub_p[1].parse::<f32>().expect("Failed to parse target Y") - 5.0) * 32.0 / 10.0;
 
                 //let target_rotation = sub_p[2].parse::<f32>().expect("Failed to parse rotation") / 10.0;
-                let target_rotation = sub_p[2].parse::<f32>().unwrap_or(0.0) /*/ 10.0*/;
-                // bug found, too lazy to fix surrounding documentation and stuff!         ^^^^^^
+                let target_rotation = -1.0 * sub_p[2].parse::<f32>().unwrap_or(0.0) /*/ 10.0*/;
+                // bug found, too lazy to fix surrounding documentation and stuff!    ^^^^^^
+                // and for whatever reason I need to change the sign of the rotation because
+                // all spinners are flipped :D
 
                 // let time_seconds = sub_p[3].parse::<f32>().expect("Failed to parse time") / 10.0;
                 let time_seconds = sub_p[3].parse::<f32>().unwrap_or(0.0) / 10.0;
