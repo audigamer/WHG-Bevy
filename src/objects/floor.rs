@@ -13,7 +13,8 @@ impl Plugin for FloorPlugin {
 
 fn draw_floor(mut commands: Commands) {
     let tile_size = 48.0;
-    let grid_size = 38;
+    let grid_size_x = 38;
+    let grid_size_y = 22;
 
     let shape = shapes::Rectangle {
         extents: Vec2::splat(tile_size),
@@ -21,8 +22,8 @@ fn draw_floor(mut commands: Commands) {
         ..default()
     };
 
-    for x in 0..grid_size {
-        for y in 0..grid_size {
+    for x in 0..grid_size_x {
+        for y in 0..grid_size_y {
             let is_even = (x + y) % 2 == 0;
             let tile_color = if is_even {
                 Color::srgb_u8(245, 245, 255)
@@ -35,8 +36,8 @@ fn draw_floor(mut commands: Commands) {
                     .fill(tile_color)
                     .build(),
                 Transform::from_xyz(
-                    x as f32 * tile_size - tile_size / 2.0,
-                    y as f32 * tile_size - grid_size as f32 * tile_size + tile_size / 2.0,
+                    x as f32 * tile_size - tile_size / 2.0 + 48.0,
+                    y as f32 * tile_size - grid_size_y as f32 * tile_size + tile_size / 2.0,
                     Layers::FLOOR,
                 ),
             ));
