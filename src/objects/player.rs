@@ -8,7 +8,7 @@ use crate::objects::checkpoint::ActiveSpawnPoint;
 
 pub struct PlayerPlugin;
 
-const FILL_SIZE: f32 = 24.0;
+const FILL_SIZE: f32 = 23.0;
 const OUTLINE_SIZE: f32 = 7.0;
 
 impl Plugin for PlayerPlugin {

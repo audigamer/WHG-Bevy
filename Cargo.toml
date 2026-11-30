@@ -1,0 +1,21 @@
+[package]
+name = "worlds-bevyest-game"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy = { version = "0.18.0", default-features = false, features = ["2d", "dynamic_linking"] }
+bevy_prototype_lyon = "0.16.0"
+parry2d = "0.29.0"
+serde_json = "1.0"
+
+# Enable high optimizations for dependencies (like wgpu, lyon) even in debug mode
+[profile.dev.package."*"]
+opt-level = 3
+
+# 2. Force Bevy to use standard debug settings so it plays nice with dynamic_linking
+[profile.dev.package.bevy]
+opt-level = 0
+
+[profile.dev]
+debug = false
